@@ -1,8 +1,6 @@
 import time
 import numpy as np
 import matplotlib.pyplot as plt
-from typing import Tuple
-
 
 class MNISTDataLoader:
 	@staticmethod
@@ -178,7 +176,7 @@ class SimpleCNN:
 		e = np.exp(x - np.max(x, axis=1, keepdims=True)); return e / np.sum(e, axis=1, keepdims=True)
 
 	def forward(self, x):
-		self.layer_shapes = []   # размеры входа/выхода каждого слоя — для таблицы
+		self.layer_shapes = []
 
 		def step(name, layer, t):
 			in_shape = t.shape[1:]; t = layer.forward(t)
@@ -309,7 +307,6 @@ class CNNvsMLPComparator:
 		m, h, _ = self._train_model(SmallCNN(), "CNN (16-32)", Xtr, ytr, Xte, yte, epochs, batch_size, learning_rate)
 		self.small_cnn_history = h; return m
 
-	# ---------- вывод в формате таблиц ----------
 	@staticmethod
 	def _print_table(headers, rows):
 		cols = list(zip(*([headers] + rows)))
