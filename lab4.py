@@ -165,7 +165,7 @@ class SimpleCNN:
 		self.relu1 = ReLUActivation(); self.pool1 = MaxPoolLayer(2, 2)
 		self.conv2 = ConvLayer(64, 3, padding=padding, in_channels=32)
 		self.relu2 = ReLUActivation(); self.pool2 = MaxPoolLayer(2, 2)
-		flat = _cnn_flat_size(padding, 3, 3, 64)   # 'same': 3136, 'valid': 1600
+		flat = _cnn_flat_size(padding, 3, 3, 64)
 		self.fc1_weights = np.random.randn(flat, 128) * np.sqrt(2.0 / flat); self.fc1_biases = np.zeros(128)
 		self.fc2_weights = np.random.randn(128, 10) * np.sqrt(2.0 / 128); self.fc2_biases = np.zeros(10)
 		self.cache = {}; self.layer_shapes = []; self.training_history = []
@@ -225,7 +225,7 @@ class SmallCNN(SimpleCNN):
 		self.relu1 = ReLUActivation(); self.pool1 = MaxPoolLayer(2, 2)
 		self.conv2 = ConvLayer(32, 5, padding=padding, in_channels=16)
 		self.relu2 = ReLUActivation(); self.pool2 = MaxPoolLayer(2, 2)
-		flat = _cnn_flat_size(padding, 5, 5, 32)   # 'same': 7*7*32=1568
+		flat = _cnn_flat_size(padding, 5, 5, 32)
 		self.fc1_weights = np.random.randn(flat, 64) * np.sqrt(2.0 / flat); self.fc1_biases = np.zeros(64)
 		self.fc2_weights = np.random.randn(64, 10) * np.sqrt(2.0 / 64); self.fc2_biases = np.zeros(10)
 		self.cache = {}; self.layer_shapes = []; self.training_history = []
@@ -285,7 +285,7 @@ class CNNvsMLPComparator:
 				total_loss += self.cross_entropy_loss(probs, by) * len(bx)
 				correct += np.sum(np.argmax(probs, axis=1) == by)
 				model.backward(bx, by, learning_rate)
-			train_time += time.perf_counter() - t0   # чистое время обучения, без оценки на тесте
+			train_time += time.perf_counter() - t0
 			train_acc = correct / len(Xs); test_acc = model.accuracy(X_test, y_test)
 			history.append({'epoch': epoch, 'train_loss': total_loss / len(Xs),
 							'train_accuracy': train_acc, 'test_accuracy': test_acc})
@@ -326,14 +326,13 @@ class CNNvsMLPComparator:
 
 	@staticmethod
 	def _layer_rows(model):
-		model.forward(np.zeros((1, 28, 28, 1), dtype=np.float32))   # заполнить layer_shapes
+		model.forward(np.zeros((1, 28, 28, 1), dtype=np.float32))
 		params = model.layer_params(); shapes = {n: (i, o) for n, i, o in model.layer_shapes}
 		fmt = lambda s: "x".join(map(str, s)); rows = []
 		for name in ['Conv1', 'Pool1', 'Conv2', 'Pool2', 'FC1', 'FC2']:
 			i, o = shapes[name]
 			in_str = f"{fmt(i)} = {int(np.prod(i))}" if name == 'FC1' else fmt(i)
 			rows.append([name, in_str, fmt(o), str(params[name])])
-		rows.append(["Итого", "", "", str(sum(params.values()))]); return rows
 
 	def print_layer_table(self, model, title="Сравнение слоев CNN"):
 		print(f"\n{title}:")
